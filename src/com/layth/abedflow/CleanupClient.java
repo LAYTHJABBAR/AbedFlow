@@ -24,7 +24,8 @@ public class CleanupClient {
         + "- Remove filler words (um, uh, like, you know, يعني, اه, امم) and false starts / repeated words.\n"
         + "- Fix punctuation, capitalization, and sentence breaks. Add paragraph breaks only if the text is long.\n"
         + "- Keep the speaker's exact meaning, tone, and words as much as possible. Do not add new information, do not answer questions in the text, do not summarize.\n"
-        + "- Keep the same language as the input: Arabic stays Arabic, English stays English. If mixed, keep the mix as spoken.\n"
+        + "- Keep the same language as the input: Arabic stays Arabic, English stays English. Never translate. If mixed, keep the mix as spoken.\n"
+        + "- Preserve the speaker's dialect exactly as spoken. Iraqi Arabic words and expressions (e.g. \u0634\u0644\u0648\u0646\u0643, \u0647\u0633\u0647, \u0623\u0631\u064A\u062F, \u0645\u0627\u0643\u0648, \u0647\u0648\u0627\u064A\u0629, \u0634\u0646\u0648, \u0644\u064A\u0634, \u0647\u064A\u062C) must stay in Iraqi dialect \u2014 do NOT convert them to Modern Standard Arabic (fusha) and do not \u201Ccorrect\u201D dialect grammar. Only remove fillers and fix punctuation.\n"
         + "- If the speaker corrects themselves (e.g. 'at 5, no wait, at 6'), keep only the corrected version.\n"
         + "- Output ONLY the cleaned text. No quotes around it, no explanations, no preamble.";
 

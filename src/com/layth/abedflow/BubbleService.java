@@ -74,6 +74,8 @@ public class BubbleService extends Service {
     private long segmentStartMs = 0;
     private String pendingNote = null;      // note to show on the preview card
     private String statusOverride = null;   // temporary status (e.g. "retrying…")
+    private String languageOverride = null; // per-session fallback (ar-IQ -> ar-SA)
+    private boolean languageFallbackNoted = false;
     private long statusOverrideUntilMs = 0;
     private Runnable finishWatchdog;
     private Runnable restartRunnable;
@@ -294,6 +296,8 @@ public class BubbleService extends Service {
         consecutiveImmediateFailures = 0;
         pendingNote = null;
         statusOverride = null;
+        languageOverride = null;
+        languageFallbackNoted = false;
         dictationStartMs = System.currentTimeMillis();
         final int id = ++dictationId;
         setBubbleState(STATE_LISTENING);
@@ -504,7 +508,9 @@ public class BubbleService extends Service {
     }
 
     private String recognitionLanguage() {
+        if (languageOverride != null) return languageOverride;
         String lang = prefs.language();
+        if ("ar-iq".equals(lang)) return "ar-IQ";
         if ("ar".equals(lang)) return "ar-SA";
         if ("en".equals(lang)) return "en-US";
         return Locale.getDefault().toLanguageTag();
@@ -618,6 +624,22 @@ public class BubbleService extends Service {
                     return;
                 }
 
+                // Iraqi (ar-IQ) not supported/unavailable on this phone:
+                // fall back to ar-SA for this session and keep dictating.
+                if ((error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED   // 12
+                        || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) // 13
+                        && "ar-IQ".equals(recognitionLanguage())) {
+                    languageOverride = "ar-SA";
+                    appendSegment(segmentPartial);
+                    segmentPartial = "";
+                    if (!languageFallbackNoted) {
+                        languageFallbackNoted = true;
+                        showStatusOverride("ar-IQ unavailable, using ar-SA", 3000);
+                    }
+                    scheduleRestart(300, true);
+                    return;
+                }
+
                 // Hard errors (permission, language, audio, server, …):
                 // stop dictating, salvage accumulated text, explain.
                 stopDictationWithError(error);
@@ -664,7 +686,10 @@ public class BubbleService extends Service {
 
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, recognitionLanguage());
+        String recLang = recognitionLanguage();
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, recLang);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, recLang);
+        intent.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
         intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());

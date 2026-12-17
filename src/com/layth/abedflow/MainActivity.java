@@ -239,16 +239,19 @@ public class MainActivity extends Activity {
         LinearLayout c3 = card();
         c3.addView(text("Step 3 \u2014 Dictation language", 18, Color.WHITE, true));
         languageGroup = new RadioGroup(this);
+        RadioButton arIq = radio("Arabic \u2014 Iraqi dialect (\u0639\u0631\u0627\u0642\u064A) \u2B50", "ar-iq");
+        RadioButton ar = radio("Arabic (ar-SA)", "ar");
+        RadioButton en = radio("English (en-US)", "en");
         RadioButton auto = radio("Auto (phone language)", "auto");
-        RadioButton ar = radio("Arabic \u2014 \u0627\u0644\u0639\u0631\u0628\u064A\u0629", "ar");
-        RadioButton en = radio("English", "en");
-        languageGroup.addView(auto);
+        languageGroup.addView(arIq);
         languageGroup.addView(ar);
         languageGroup.addView(en);
+        languageGroup.addView(auto);
         String lang = prefs.language();
         if ("ar".equals(lang)) ar.setChecked(true);
         else if ("en".equals(lang)) en.setChecked(true);
-        else auto.setChecked(true);
+        else if ("auto".equals(lang)) auto.setChecked(true);
+        else arIq.setChecked(true);
         languageGroup.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override public void onCheckedChanged(RadioGroup group, int checkedId) {
                 View rb = group.findViewById(checkedId);
@@ -258,6 +261,11 @@ public class MainActivity extends Activity {
             }
         });
         c3.addView(languageGroup);
+        c3.addView(text("Speaking Iraqi dialect? Pick \u201CArabic \u2014 Iraqi\u201D above. "
+                + "For best results, add Arabic in Google voice typing settings "
+                + "(Settings \u2192 General management \u2192 Keyboard list and default \u2192 "
+                + "Google Voice Typing) and download the Arabic language pack if offered.",
+                12, Color.argb(170, 255, 255, 255), false));
         root.addView(c3);
 
         // Step 4: start

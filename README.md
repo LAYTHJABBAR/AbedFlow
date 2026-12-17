@@ -6,7 +6,7 @@ words, fixes punctuation, and gives you clean text ready to send.
 Works in Arabic and English.
 
 - Package: `com.layth.abedflow`
-- Version: 1.3 (versionCode 4), minSdk 26, targetSdk 34
+- Version: 1.4 (versionCode 5), minSdk 26, targetSdk 34
 - Pure Java, no Gradle, no AndroidX, no external dependencies
 - APK: `~/workspace/your_files/AbedFlow.apk` (~42 KB)
 
@@ -21,7 +21,10 @@ Works in Arabic and English.
    (on Samsung phones the system default is often Samsung/Bixby voice
    input, which disconnects third-party dictation). Live partial
    transcript shows in a small card while you talk. Language
-   selectable: Auto / Arabic (ar-SA) / English (en-US). Dictation is
+   selectable in Step 3: Arabic — Iraqi dialect (ar-IQ, default for new
+   installs) / Arabic (ar-SA) / English (en-US) / Auto (phone language).
+   If ar-IQ is unavailable on the phone, dictation falls back to ar-SA
+   for that session with a note on the status card. Dictation is
    **continuous**: Android ends a recognition segment after a few
    seconds of silence, so the app appends each segment and immediately
    restarts listening — pauses don't stop you; only tapping the bubble
@@ -34,7 +37,9 @@ Works in Arabic and English.
    chat API (DeepSeek by default: `https://api.deepseek.com`,
    model `deepseek-chat`). The prompt removes filler words and false
    starts, fixes punctuation/capitalization, keeps your meaning, tone,
-   and language (Arabic stays Arabic), and outputs only the cleaned text.
+   and language (Arabic stays Arabic, never translated), preserves Iraqi
+   dialect words as spoken (شلونك، هسه، ماكو…) instead of converting to
+   fusha, and outputs only the cleaned text.
 4. **Output / auto-insert** — cleaned text is copied to the clipboard
    automatically (backup). With **Auto-insert** on (default) and the
    accessibility insert service enabled, the text is typed straight
@@ -71,7 +76,11 @@ transcript plus a note on the preview card. Nothing is lost.
    settings**, then enable it. (Sideloaded apps need this once.)
 5. Step 2: paste your DeepSeek API key → **Save settings**.
    (Skip this and it still works with raw transcripts.)
-6. Step 3: pick dictation language (Arabic / English / Auto).
+6. Step 3: pick dictation language — speaking Iraqi dialect? Choose
+   **Arabic — Iraqi dialect**. For best results add Arabic in Google
+   voice typing settings (Settings → General management → Keyboard list
+   and default → Google Voice Typing) and download the Arabic language
+   pack if offered.
 7. Step 4: tap **Start bubble**. Switch to WhatsApp/Gmail/any app,
    tap a text field, tap the bubble, talk, tap again — the cleaned
    text appears in the field by itself.
@@ -150,6 +159,16 @@ Output: `AbedFlow.apk` in this folder; copy to `~/workspace/your_files/`.
 - `src/com/layth/abedflow/Prefs.java` — local settings
 
 ## Changelog
+
+- **1.4 (versionCode 5)** — Iraqi dialect support: Step 3 now offers
+  **Arabic — Iraqi dialect (ar-IQ)** (default when no language was ever
+  chosen; existing saved choices are kept), Arabic (ar-SA), English
+  (en-US), Auto. Recognition intent sets `EXTRA_LANGUAGE` +
+  `EXTRA_LANGUAGE_PREFERENCE` with fallback allowed; if ar-IQ is
+  unsupported/unavailable on the phone, the session falls back to ar-SA
+  with a status-card note. Cleanup prompt now explicitly preserves Iraqi
+  dialect (شلونك، هسه، أريد، ماكو، هواية) — no fusha conversion, no
+  translation, mixed Arabic/English stays mixed.
 
 - **1.3 (versionCode 4)** — Automatic insert (Wispr Flow behavior):
   new **Auto-insert text** setting in Step 1, default ON. After

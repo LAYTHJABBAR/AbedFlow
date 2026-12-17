@@ -31,7 +31,7 @@ public class Prefs {
     public void setModel(String v) { sp.edit().putString("model", v.trim()).apply(); }
 
     /** "auto", "ar", or "en" */
-    public String language() { return sp.getString("language", "auto"); }
+    public String language() { return sp.getString("language", "ar-iq"); }
     public void setLanguage(String v) { sp.edit().putString("language", v).apply(); }
 
     /**
