@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Abed Flow</string>
+    <string name="accessibility_desc">Lets Abed Flow type your dictated text directly into the text field you are using in other apps, automatically after you finish dictating (or when you tap Insert on the preview card). It does not read or send your screen content anywhere.</string>
+</resources>
